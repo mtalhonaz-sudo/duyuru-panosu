@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Honaz MTAL — Dijital Duyuru Panosu</title>
+  <link rel="icon" href="assets/pano_ikon.ico" />
+  <link rel="stylesheet" href="pano.css" />
+</head>
+<body>
+  <div id="app" class="pano-kok">
+    <!-- ÜST BİLGİ ÇUBUĞU -->
+    <header class="ust-cubuk">
+      <div class="ust-sol">
+        <div class="logo-kapsayici">
+          <img id="okul-logo" src="okul evrakları/honaz logo.png" alt="Okul Logosu" />
+        </div>
+        <h1 id="okul-adi" class="okul-adi">Honaz Mesleki ve Teknik Anadolu Lisesi</h1>
+      </div>
+
+      <div class="ust-sag">
+        <div class="saat-tarih-kutu">
+          <div id="canli-saat" class="canli-saat">00:00</div>
+          <div id="canli-tarih" class="canli-tarih">--</div>
+        </div>
+        <div class="bayrak-kapsayici">
+          <img id="bayrak-gorsel" src="okul evrakları/bayrak_atatürk.png" alt="Türk Bayrağı ve Atatürk" />
+        </div>
+      </div>
+    </header>
+
+    <!-- KOMPAKT KONTROL ÇUBUĞU (SAĞ ÜST ŞERİT) -->
+    <div id="kontrol-seridi" class="kontrol-seridi">
+      <div class="kontrol-cubugu">
+        <button id="btn-yenile" class="mini-btn btn-yesil" title="Yenile (F5 / R)">↻ Yenile</button>
+        <button id="btn-onizle" class="mini-btn btn-mavi" title="Ders saati önizleme (S)">Önizle</button>
+        <button id="btn-tamekran" class="mini-btn btn-mor" title="Tam Ekran (F11)">Tam Ekran</button>
+        <a id="btn-yonetim" href="yonetim.html" class="mini-btn btn-turuncu" title="Yönetim Paneli (F2 / A)">Yönetim</a>
+      </div>
+    </div>
+
+    <!-- 3 SÜTUNLU ANA KART IZGARASI -->
+    <main class="ana-izgara">
+      <!-- SOL SÜTUN: HAVA DURUMU + ZİL DURUMU -->
+      <div class="sutun sutun-sol">
+        <!-- HAVA DURUMU KARTI -->
+        <section class="kart kart-hava">
+          <div class="kart-baslik-seridi">
+            <span id="hava-sehir" class="kart-baslik">Honaz/Denizli</span>
+            <span id="hava-durum-nokta" class="durum-nokta" title="Hava durumu bağlantısı"></span>
+          </div>
+          <div class="kart-icerik hava-icerik">
+            <div class="hava-ust">
+              <div id="hava-ana-ikon" class="hava-ana-ikon"></div>
+              <div id="hava-sicaklik" class="hava-sicaklik">--°</div>
+            </div>
+            <div class="hava-orta">
+              <div id="hava-aciklama" class="hava-aciklama">Yükleniyor...</div>
+              <div id="hava-detay" class="hava-detay">Nem %-- • Rüzgâr -- km/s</div>
+            </div>
+            <div class="hava-ayirici"></div>
+            <div id="hava-tahmin" class="hava-tahmin"></div>
+          </div>
+        </section>
+
+        <!-- ZİL DURUMU KARTI -->
+        <section class="kart kart-zil">
+          <div class="kart-baslik-seridi">
+            <span class="kart-baslik">Zil Durumu</span>
+            <span id="zil-onizleme-rozet" class="onizleme-rozet gizli">ÖNİZLEME</span>
+          </div>
+          <div class="kart-icerik zil-icerik">
+            <div id="zil-baslik" class="zil-baslik">--</div>
+            <div id="zil-sayac" class="zil-sayac">00:00</div>
+            <div class="ilerleme-kapsayici">
+              <div id="zil-ilerleme" class="ilerleme-dolgu" style="width: 0%"></div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- ORTA SÜTUN: DERS PROGRAMI -->
+      <div class="sutun sutun-orta">
+        <section class="kart kart-program">
+          <div class="kart-baslik-seridi">
+            <span id="program-baslik" class="kart-baslik">Ders Programı</span>
+            <span id="program-sayfa-bilgi" class="sayfa-bilgi gizli">1 / 1</span>
+          </div>
+          <div id="program-icerik" class="kart-icerik program-icerik"></div>
+        </section>
+      </div>
+
+      <!-- SAĞ SÜTUN: NÖBETÇİLER + ÖNEMLİ GÜNLER + DUYURULAR -->
+      <div class="sutun sutun-sag">
+        <!-- NÖBETÇİ ÖĞRETMENLER KARTI -->
+        <section class="kart kart-nobet">
+          <div class="kart-baslik-seridi">
+            <span id="nobet-baslik" class="kart-baslik">Nöbetçi Öğretmenler</span>
+          </div>
+          <div id="nobet-icerik" class="kart-icerik nobet-icerik"></div>
+        </section>
+
+        <!-- ÖNEMLİ GÜNLER KARTI -->
+        <section class="kart kart-gunler">
+          <div class="kart-baslik-seridi">
+            <span class="kart-baslik">Önemli Günler</span>
+          </div>
+          <div id="gunler-icerik" class="kart-icerik gunler-icerik"></div>
+        </section>
+
+        <!-- DUYURULAR KARTI -->
+        <section class="kart kart-duyuru">
+          <div class="kart-baslik-seridi">
+            <span class="kart-baslik">Duyurular</span>
+            <div id="duyuru-noktalar" class="duyuru-noktalar"></div>
+          </div>
+          <div id="duyuru-icerik" class="kart-icerik duyuru-icerik"></div>
+        </section>
+      </div>
+    </main>
+
+    <!-- ALTTAN SÜREKLİ KAYAN GÜZEL SÖZLER BANDI -->
+    <footer class="ticker-bandi">
+      <div id="ticker-ray" class="ticker-ray">
+        <span id="ticker-metin-1" class="ticker-metin"></span>
+        <span id="ticker-metin-2" class="ticker-metin"></span>
+      </div>
+    </footer>
+  </div>
+
+  <!-- BİLDİRİM TOAST -->
+  <div id="bildirim-toast" class="bildirim-toast gizli"></div>
+
+  <!-- Çevrimdışı / file:// açılışı için başlangıç verisi -->
+  <script src="veri_baslangic.js"></script>
+  <script src="pano.js"></script>
+</body>
+</html>

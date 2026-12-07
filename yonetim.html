@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Yönetim Paneli — Honaz MTAL Dijital Pano</title>
+  <link rel="icon" href="assets/pano_ikon.ico" />
+  <style>
+    :root {
+      --bg: #111428;
+      --panel: #1a1f3d;
+      --card: #22284d;
+      --border: #333b6e;
+      --text: #f0f2ff;
+      --muted: #aeb6e0;
+      --red: #b81d24;
+      --green: #1fa963;
+      --blue: #2f74c0;
+      --gold: #f5c84c;
+      --danger: #d94154;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    header {
+      background: var(--panel);
+      border-bottom: 2px solid var(--red);
+      padding: 14px 22px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    header h1 {
+      font-size: 20px;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .ust-butonlar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .btn {
+      border: none;
+      border-radius: 7px;
+      padding: 9px 15px;
+      font-weight: 700;
+      font-size: 13.5px;
+      cursor: pointer;
+      color: #fff;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: filter 0.15s;
+    }
+    .btn:hover { filter: brightness(1.12); }
+    .btn-green { background: var(--green); }
+    .btn-blue { background: var(--blue); }
+    .btn-red { background: var(--danger); }
+    .btn-gray { background: #414a7a; }
+
+    .sekmeler {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      background: var(--panel);
+      padding: 10px 22px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .sekme-btn {
+      background: transparent;
+      color: var(--muted);
+      border: none;
+      padding: 10px 16px;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+      border-bottom: 3px solid transparent;
+    }
+    .sekme-btn.aktif {
+      color: #fff;
+      border-bottom-color: var(--gold);
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 6px 6px 0 0;
+    }
+
+    main {
+      flex: 1;
+      max-width: 1100px;
+      width: 100%;
+      margin: 20px auto;
+      padding: 0 18px 40px;
+    }
+    .sekme-icerik { display: none; }
+    .sekme-icerik.aktif { display: block; }
+
+    .kart {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+    .kart h2 {
+      font-size: 16px;
+      color: var(--gold);
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 8px;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+    }
+    label {
+      display: block;
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 5px;
+      font-weight: 600;
+    }
+    input[type="text"],
+    input[type="number"],
+    select,
+    textarea {
+      width: 100%;
+      background: #131730;
+      color: #fff;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 9px 11px;
+      font-family: inherit;
+      font-size: 14px;
+    }
+    textarea { min-height: 90px; resize: vertical; }
+    .satir-liste {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .satir-item {
+      display: grid;
+      gap: 8px;
+      align-items: center;
+      background: #171c38;
+      padding: 8px 10px;
+      border-radius: 7px;
+      border: 1px solid #2b3260;
+    }
+    .satir-zil { grid-template-columns: 60px 1fr 1fr auto; }
+    .satir-nobet { grid-template-columns: 1fr 1fr auto; }
+    .satir-gun { grid-template-columns: 75px 75px 1fr auto; }
+    .satir-duyuru {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      background: #171c38;
+      padding: 12px;
+      border-radius: 8px;
+      border: 1px solid #2b3260;
+    }
+    .duyuru-ust {
+      display: grid;
+      grid-template-columns: 150px 1fr auto auto;
+      gap: 8px;
+      align-items: center;
+    }
+    .bilgi-kutu {
+      background: rgba(47, 116, 192, 0.16);
+      border: 1px solid rgba(47, 116, 192, 0.45);
+      border-radius: 8px;
+      padding: 12px 14px;
+      font-size: 13.5px;
+      line-height: 1.5;
+      color: #d6e6ff;
+      margin-bottom: 14px;
+    }
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      background: var(--green);
+      color: #fff;
+      font-weight: 700;
+      padding: 11px 20px;
+      border-radius: 8px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+      display: none;
+      z-index: 999;
+    }
+    .chk-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .chk-row input { width: 17px; height: 17px; }
+    .chk-row label { margin: 0; color: #fff; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>⚙️ Dijital Duyuru Panosu — Web Yönetim Paneli</h1>
+    <div class="ust-butonlar">
+      <button id="btn-kaydet" class="btn btn-green">💾 Kaydet</button>
+      <button id="btn-indir" class="btn btn-blue">⬇️ veri.json İndir</button>
+      <a href="index.html" class="btn btn-gray">📺 Panoya Dön</a>
+    </div>
+  </header>
+
+  <nav class="sekmeler">
+    <button class="sekme-btn aktif" data-tab="okul">Okul &amp; Konum</button>
+    <button class="sekme-btn" data-tab="zil">Zil Saatleri</button>
+    <button class="sekme-btn" data-tab="nobet">Nöbetçiler</button>
+    <button class="sekme-btn" data-tab="duyuru">Duyurular</button>
+    <button class="sekme-btn" data-tab="gunler">Günler &amp; Sözler</button>
+    <button class="sekme-btn" data-tab="yedek">Yedekle / Aktar</button>
+  </nav>
+
+  <main>
+    <!-- 1. OKUL & KONUM -->
+    <section id="tab-okul" class="sekme-icerik aktif">
+      <div class="kart">
+        <h2>Okul Bilgileri</h2>
+        <div class="grid-2">
+          <div>
+            <label>Okul Adı</label>
+            <input type="text" id="inp-okul-ad" />
+          </div>
+          <div>
+            <label>Eğitim Türü</label>
+            <select id="inp-egitim-turu">
+              <option value="tamgun">Tam Gün</option>
+              <option value="ikili">İkili Öğretim (Sabah / Öğle)</option>
+            </select>
+          </div>
+          <div>
+            <label>Konum Başlığı (Hava Durumu Kartı)</label>
+            <input type="text" id="inp-ilce" />
+          </div>
+          <div>
+            <label>İl</label>
+            <input type="text" id="inp-il" />
+          </div>
+          <div>
+            <label>Enlem (Latitude)</label>
+            <input type="number" step="0.0001" id="inp-enlem" />
+          </div>
+          <div>
+            <label>Boylam (Longitude)</label>
+            <input type="number" step="0.0001" id="inp-boylam" />
+          </div>
+        </div>
+      </div>
+
+      <div class="kart">
+        <h2>Görünüm ve Akış Ayarları</h2>
+        <div class="grid-2">
+          <div>
+            <label>Kayan Yazı Hızı (1.0 yavaş – 5.0 hızlı)</label>
+            <input type="number" step="0.2" min="0.6" max="6" id="inp-hiz" />
+          </div>
+          <div>
+            <label>Duyuru Geçiş Süresi (saniye)</label>
+            <input type="number" min="4" max="60" id="inp-duyuru-sn" />
+          </div>
+          <div>
+            <label>Ders Programı Sayfa Süresi (saniye)</label>
+            <input type="number" min="5" max="60" id="inp-sayfa-sn" />
+          </div>
+          <div>
+            <label>Önizleme (Simülasyon) Saati (SS:DD:SS)</label>
+            <input type="text" id="inp-sim-saat" placeholder="10:25:00" />
+          </div>
+        </div>
+        <div class="chk-row">
+          <input type="checkbox" id="chk-okul-disi" />
+          <label for="chk-okul-disi">Okul saatleri dışında sıradaki okul gününün programını göster</label>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. ZİL SAATLERİ -->
+    <section id="tab-zil" class="sekme-icerik">
+      <div class="kart">
+        <h2>Zil Saatleri (Aktif Eğitim Türü)</h2>
+        <div style="margin-bottom: 12px;">
+          <label>Düzenlenecek Grup</label>
+          <select id="sel-zil-grup" style="max-width: 260px;">
+            <option value="tamgun">Tam Gün</option>
+            <option value="sabah">Sabah Grubu</option>
+            <option value="ogle">Öğle Grubu</option>
+          </select>
+        </div>
+        <div id="zil-liste" class="satir-liste"></div>
+        <button id="btn-zil-ekle" class="btn btn-blue">+ Ders Saati Ekle</button>
+      </div>
+    </section>
+
+    <!-- 3. NÖBETÇİLER -->
+    <section id="tab-nobet" class="sekme-icerik">
+      <div class="kart">
+        <h2>Nöbetçi Öğretmenler</h2>
+        <div class="grid-2" style="margin-bottom: 12px;">
+          <div>
+            <label>Gün Seçin</label>
+            <select id="sel-nobet-gun">
+              <option value="1">Pazartesi</option>
+              <option value="2">Salı</option>
+              <option value="3">Çarşamba</option>
+              <option value="4">Perşembe</option>
+              <option value="5">Cuma</option>
+            </select>
+          </div>
+          <div>
+            <label>Grup</label>
+            <select id="sel-nobet-grup">
+              <option value="tamgun">Tam Gün</option>
+              <option value="sabah">Sabah</option>
+              <option value="ogle">Öğle</option>
+            </select>
+          </div>
+        </div>
+        <div id="nobet-liste" class="satir-liste"></div>
+        <button id="btn-nobet-ekle" class="btn btn-blue">+ Nöbet Yeri Ekle</button>
+      </div>
+    </section>
+
+    <!-- 4. DUYURULAR -->
+    <section id="tab-duyuru" class="sekme-icerik">
+      <div class="kart">
+        <h2>Duyurular</h2>
+        <div id="duyuru-liste" class="satir-liste"></div>
+        <button id="btn-duyuru-ekle" class="btn btn-blue">+ Yeni Duyuru Ekle</button>
+      </div>
+    </section>
+
+    <!-- 5. ÖNEMLİ GÜNLER & GÜZEL SÖZLER -->
+    <section id="tab-gunler" class="sekme-icerik">
+      <div class="kart">
+        <h2>Alttan Kayan Güzel Sözler (Her satır bir söz)</h2>
+        <textarea id="txt-sozler" rows="8"></textarea>
+      </div>
+      <div class="kart">
+        <h2>Önemli Günler (Belirli Gün ve Haftalar)</h2>
+        <div id="gunler-liste" class="satir-liste"></div>
+        <button id="btn-gun-ekle" class="btn btn-blue">+ Önemli Gün Ekle</button>
+      </div>
+    </section>
+
+    <!-- 6. YEDEKLE / AKTAR -->
+    <section id="tab-yedek" class="sekme-icerik">
+      <div class="kart">
+        <h2>Veri Aktarımı (İnternet / TV Güncelleme)</h2>
+        <div class="bilgi-kutu">
+          <strong>Nasıl çalışır?</strong><br />
+          • <strong>Kaydet</strong> dediğinizde ayarlar bu tarayıcıda hemen uygulanır (Python sunucusunda çalışıyorsa doğrudan <code>veri.json</code> dosyasına da kaydedilir).<br />
+          • Panoyu <strong>Netlify / GitHub Pages</strong> gibi statik bir sitede yayınlıyorsanız, değişiklikleri TV'ye yansıtmak için <strong>veri.json İndir</strong> butonuna basıp indirdiğiniz dosyayı <code>web/veri.json</code> üzerine kopyalayarak siteyi güncelleyebilirsiniz.<br />
+          • Masaüstü uygulamasında (<code>.exe</code>) PDF ders programı yüklediyseniz, oluşan <code>veri.json</code> dosyasını aşağıdan içe aktarabilirsiniz.
+        </div>
+        <div class="ust-butonlar">
+          <button id="btn-indir-2" class="btn btn-blue">⬇️ Güncel veri.json İndir</button>
+          <label class="btn btn-green" style="cursor:pointer;">
+            ⬆️ veri.json Yükle
+            <input type="file" id="inp-json-yukle" accept=".json" style="display:none;" />
+          </label>
+          <button id="btn-sifirla" class="btn btn-red">♻️ Yerel Tarayıcı Değişikliklerini Temizle</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast"></div>
+
+  <script src="veri_baslangic.js"></script>
+  <script>
+    (function () {
+      const LS_VERI_KEY = "honaz_pano_veri_v1";
+      let veri = null;
+
+      function toast(msg) {
+        const t = document.getElementById("toast");
+        t.textContent = msg;
+        t.style.display = "block";
+        clearTimeout(toast._t);
+        toast._t = setTimeout(() => (t.style.display = "none"), 2600);
+      }
+
+      // Sekme geçişleri
+      document.querySelectorAll(".sekme-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".sekme-btn").forEach((b) => b.classList.remove("aktif"));
+          document.querySelectorAll(".sekme-icerik").forEach((s) => s.classList.remove("aktif"));
+          btn.classList.add("aktif");
+          document.getElementById("tab-" + btn.dataset.tab).classList.add("aktif");
+        });
+      });
+
+      async function yukle() {
+        let v = null;
+        if (location.protocol.startsWith("http")) {
+          try {
+            const r = await fetch("veri.json?t=" + Date.now(), { cache: "no-store" });
+            if (r.ok) v = await r.json();
+          } catch (e) {}
+        }
+        try {
+          const yerel = localStorage.getItem(LS_VERI_KEY);
+          if (yerel) v = JSON.parse(yerel);
+        } catch (e) {}
+        if (!v && window.VERI_BASLANGIC) {
+          v = JSON.parse(JSON.stringify(window.VERI_BASLANGIC));
+        }
+        veri = v || {};
+        formlariDoldur();
+      }
+
+      function formlariDoldur() {
+        document.getElementById("inp-okul-ad").value = veri.okul?.ad || "";
+        document.getElementById("inp-egitim-turu").value = veri.okul?.egitim_turu || "tamgun";
+        document.getElementById("inp-ilce").value = veri.konum?.ilce || "";
+        document.getElementById("inp-il").value = veri.konum?.il || "";
+        document.getElementById("inp-enlem").value = veri.konum?.ozel_enlem ?? 37.7575;
+        document.getElementById("inp-boylam").value = veri.konum?.ozel_boylam ?? 29.2669;
+
+        document.getElementById("inp-hiz").value = veri.gorunum?.kayan_yazi_hizi ?? 2.0;
+        document.getElementById("inp-duyuru-sn").value = veri.gorunum?.duyuru_gecis_suresi ?? 10;
+        document.getElementById("inp-sayfa-sn").value = veri.gorunum?.program_sayfa_suresi ?? 15;
+        document.getElementById("inp-sim-saat").value = veri.gorunum?.simulasyon_saat || "10:25:00";
+        document.getElementById("chk-okul-disi").checked = veri.gorunum?.okul_disi_ornek_goster !== false;
+
+        document.getElementById("txt-sozler").value = (veri.guzel_sozler || []).join("\n");
+
+        zilListesiCiz();
+        nobetListesiCiz();
+        duyuruListesiCiz();
+        gunlerListesiCiz();
+      }
+
+      function zilListesiCiz() {
+        const grup = document.getElementById("sel-zil-grup").value;
+        const dersler = veri.zil_saatleri?.[grup]?.dersler || [];
+        const kap = document.getElementById("zil-liste");
+        kap.innerHTML = "";
+        dersler.forEach((d, idx) => {
+          const div = document.createElement("div");
+          div.className = "satir-item satir-zil";
+          div.innerHTML = `
+            <input type="number" value="${d.no}" data-k="no" />
+            <input type="text" value="${d.baslangic}" placeholder="08:30" data-k="baslangic" />
+            <input type="text" value="${d.bitis}" placeholder="09:10" data-k="bitis" />
+            <button class="btn btn-red" type="button">Sil</button>
+          `;
+          div.querySelectorAll("input").forEach((inp) => {
+            inp.addEventListener("change", () => {
+              d[inp.dataset.k] = inp.dataset.k === "no" ? Number(inp.value) : inp.value.trim();
+            });
+          });
+          div.querySelector("button").addEventListener("click", () => {
+            dersler.splice(idx, 1);
+            zilListesiCiz();
+          });
+          kap.appendChild(div);
+        });
+      }
+
+      document.getElementById("sel-zil-grup").addEventListener("change", zilListesiCiz);
+      document.getElementById("btn-zil-ekle").addEventListener("click", () => {
+        const grup = document.getElementById("sel-zil-grup").value;
+        veri.zil_saatleri = veri.zil_saatleri || {};
+        veri.zil_saatleri[grup] = veri.zil_saatleri[grup] || { ad: grup, kisa_ad: grup, dersler: [] };
+        const liste = veri.zil_saatleri[grup].dersler;
+        liste.push({ no: liste.length + 1, baslangic: "08:30", bitis: "09:10" });
+        zilListesiCiz();
+      });
+
+      function aktifNobetAnahtar() {
+        return `${document.getElementById("sel-nobet-grup").value}_${document.getElementById("sel-nobet-gun").value}`;
+      }
+
+      function nobetListesiCiz() {
+        const anahtar = aktifNobetAnahtar();
+        veri.nobetciler = veri.nobetciler || { kayitlar: {}, varsayilan: [] };
+        veri.nobetciler.kayitlar = veri.nobetciler.kayitlar || {};
+        if (!veri.nobetciler.kayitlar[anahtar]) {
+          veri.nobetciler.kayitlar[anahtar] = JSON.parse(JSON.stringify(veri.nobetciler.varsayilan || []));
+        }
+        const liste = veri.nobetciler.kayitlar[anahtar];
+        const kap = document.getElementById("nobet-liste");
+        kap.innerHTML = "";
+        liste.forEach((n, idx) => {
+          const div = document.createElement("div");
+          div.className = "satir-item satir-nobet";
+          div.innerHTML = `
+            <input type="text" value="${(n.yer || "").replace(/"/g, "&quot;")}" placeholder="Nöbet Yeri" data-k="yer" />
+            <input type="text" value="${(n.ogretmen || "").replace(/"/g, "&quot;")}" placeholder="Öğretmen Adı" data-k="ogretmen" />
+            <button class="btn btn-red" type="button">Sil</button>
+          `;
+          div.querySelectorAll("input").forEach((inp) => {
+            inp.addEventListener("input", () => { n[inp.dataset.k] = inp.value; });
+          });
+          div.querySelector("button").addEventListener("click", () => {
+            liste.splice(idx, 1);
+            nobetListesiCiz();
+          });
+          kap.appendChild(div);
+        });
+      }
+
+      document.getElementById("sel-nobet-gun").addEventListener("change", nobetListesiCiz);
+      document.getElementById("sel-nobet-grup").addEventListener("change", nobetListesiCiz);
+      document.getElementById("btn-nobet-ekle").addEventListener("click", () => {
+        const anahtar = aktifNobetAnahtar();
+        veri.nobetciler.kayitlar[anahtar].push({ yer: "", ogretmen: "" });
+        nobetListesiCiz();
+      });
+
+      function duyuruListesiCiz() {
+        veri.duyurular = veri.duyurular || [];
+        const kap = document.getElementById("duyuru-liste");
+        kap.innerHTML = "";
+        veri.duyurular.forEach((d, idx) => {
+          const div = document.createElement("div");
+          div.className = "satir-duyuru";
+          div.innerHTML = `
+            <div class="duyuru-ust">
+              <input type="text" value="${(d.etiket || "").replace(/"/g, "&quot;")}" placeholder="Etiket (DUYURU / ÖNEMLİ)" data-k="etiket" />
+              <input type="text" value="${(d.baslik || "").replace(/"/g, "&quot;")}" placeholder="Duyuru Başlığı" data-k="baslik" />
+              <label style="margin:0;display:flex;align-items:center;gap:5px;color:#fff;">
+                <input type="checkbox" ${d.aktif !== false ? "checked" : ""} data-k="aktif" /> Aktif
+              </label>
+              <button class="btn btn-red" type="button">Sil</button>
+            </div>
+            <textarea placeholder="Duyuru metni..." data-k="metin">${d.metin || ""}</textarea>
+          `;
+          div.querySelectorAll("input, textarea").forEach((inp) => {
+            const ev = inp.type === "checkbox" ? "change" : "input";
+            inp.addEventListener(ev, () => {
+              d[inp.dataset.k] = inp.type === "checkbox" ? inp.checked : inp.value;
+            });
+          });
+          div.querySelector("button").addEventListener("click", () => {
+            veri.duyurular.splice(idx, 1);
+            duyuruListesiCiz();
+          });
+          kap.appendChild(div);
+        });
+      }
+
+      document.getElementById("btn-duyuru-ekle").addEventListener("click", () => {
+        veri.duyurular = veri.duyurular || [];
+        veri.duyurular.push({ etiket: "DUYURU", baslik: "", metin: "", aktif: true });
+        duyuruListesiCiz();
+      });
+
+      function gunlerListesiCiz() {
+        veri.onemli_gunler = veri.onemli_gunler || [];
+        const kap = document.getElementById("gunler-liste");
+        kap.innerHTML = "";
+        veri.onemli_gunler.forEach((g, idx) => {
+          const div = document.createElement("div");
+          div.className = "satir-item satir-gun";
+          div.innerHTML = `
+            <input type="number" min="1" max="31" value="${g.gun}" title="Gün" data-k="gun" />
+            <input type="number" min="1" max="12" value="${g.ay}" title="Ay" data-k="ay" />
+            <input type="text" value="${(g.ad || "").replace(/"/g, "&quot;")}" placeholder="Önemli gün adı" data-k="ad" />
+            <button class="btn btn-red" type="button">Sil</button>
+          `;
+          div.querySelectorAll("input").forEach((inp) => {
+            inp.addEventListener("change", () => {
+              g[inp.dataset.k] = inp.type === "number" ? Number(inp.value) : inp.value.trim();
+            });
+          });
+          div.querySelector("button").addEventListener("click", () => {
+            veri.onemli_gunler.splice(idx, 1);
+            gunlerListesiCiz();
+          });
+          kap.appendChild(div);
+        });
+      }
+
+      document.getElementById("btn-gun-ekle").addEventListener("click", () => {
+        veri.onemli_gunler.push({ gun: 1, ay: 1, ad: "" });
+        gunlerListesiCiz();
+      });
+
+      function formdanVeriyeAktar() {
+        veri.okul = veri.okul || {};
+        veri.okul.ad = document.getElementById("inp-okul-ad").value.trim();
+        veri.okul.egitim_turu = document.getElementById("inp-egitim-turu").value;
+
+        veri.konum = veri.konum || {};
+        veri.konum.ilce = document.getElementById("inp-ilce").value.trim();
+        veri.konum.il = document.getElementById("inp-il").value.trim();
+        veri.konum.ozel_enlem = Number(document.getElementById("inp-enlem").value) || 37.7575;
+        veri.konum.ozel_boylam = Number(document.getElementById("inp-boylam").value) || 29.2669;
+
+        veri.gorunum = veri.gorunum || {};
+        veri.gorunum.kayan_yazi_hizi = Number(document.getElementById("inp-hiz").value) || 2.0;
+        veri.gorunum.duyuru_gecis_suresi = Number(document.getElementById("inp-duyuru-sn").value) || 10;
+        veri.gorunum.program_sayfa_suresi = Number(document.getElementById("inp-sayfa-sn").value) || 15;
+        veri.gorunum.simulasyon_saat = document.getElementById("inp-sim-saat").value.trim() || "10:25:00";
+        veri.gorunum.okul_disi_ornek_goster = document.getElementById("chk-okul-disi").checked;
+
+        veri.guzel_sozler = document
+          .getElementById("txt-sozler")
+          .value.split("\n")
+          .map((s) => s.trim())
+          .filter(Boolean);
+      }
+
+      async function kaydet() {
+        formdanVeriyeAktar();
+        try {
+          localStorage.setItem(LS_VERI_KEY, JSON.stringify(veri));
+        } catch (e) {}
+
+        // Eğer yerel Python/Flask sunucusunda çalışıyorsak doğrudan sunucuya da kaydet
+        if (location.protocol.startsWith("http")) {
+          try {
+            const resp = await fetch("/api/veri", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(veri),
+            });
+            if (resp.ok) {
+              toast("Sunucuya ve tarayıcıya kaydedildi!");
+              return;
+            }
+          } catch (e) {}
+        }
+        toast("Tarayıcıya kaydedildi! İnternet sitesini güncellemek için veri.json İndir'i kullanabilirsiniz.");
+      }
+
+      function indirJson() {
+        formdanVeriyeAktar();
+        const blob = new Blob([JSON.stringify(veri, null, 2)], { type: "application/json;charset=utf-8" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "veri.json";
+        a.click();
+        URL.revokeObjectURL(a.href);
+        toast("veri.json indirildi");
+      }
+
+      document.getElementById("btn-kaydet").addEventListener("click", kaydet);
+      document.getElementById("btn-indir").addEventListener("click", indirJson);
+      document.getElementById("btn-indir-2").addEventListener("click", indirJson);
+
+      document.getElementById("inp-json-yukle").addEventListener("change", (e) => {
+        const f = e.target.files?.[0];
+        if (!f) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            veri = JSON.parse(reader.result);
+            localStorage.setItem(LS_VERI_KEY, JSON.stringify(veri));
+            formlariDoldur();
+            toast("veri.json başarıyla içe aktarıldı!");
+          } catch (err) {
+            alert("Geçersiz JSON dosyası!");
+          }
+        };
+        reader.readAsText(f, "utf-8");
+      });
+
+      document.getElementById("btn-sifirla").addEventListener("click", () => {
+        localStorage.removeItem(LS_VERI_KEY);
+        toast("Yerel değişiklikler temizlendi, sayfa yenileniyor...");
+        setTimeout(() => location.reload(), 900);
+      });
+
+      yukle();
+    })();
+  </script>
+</body>
+</html>
